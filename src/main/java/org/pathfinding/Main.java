@@ -1,6 +1,7 @@
 package org.pathfinding;
 
 import org.pathfinding.heuristic.AdaptiveHeuristic;
+import org.pathfinding.heuristic.EuclideanHeuristic;
 import org.pathfinding.heuristic.ManhattanHeuristic;
 import org.pathfinding.infra.AlgorithmRunner;
 import org.pathfinding.infra.MapGenerator;
@@ -8,6 +9,7 @@ import org.pathfinding.model.GameGraph;
 import org.pathfinding.model.Node;
 import org.pathfinding.solver.AStarSolver;
 import org.pathfinding.solver.DijkstraSolver;
+import org.pathfinding.solver.JPSSolver;
 import org.pathfinding.ui.MainVisualizerApp;
 import org.pathfinding.ui.VisualizerWindow;
 
@@ -38,6 +40,10 @@ public class Main {
         var aStarW = new AStarSolver(new AdaptiveHeuristic(new ManhattanHeuristic(), 0.5), false, clusterSize);
         List<Node> pathAW = runner.run(aStarW, g, start, goal);
 
+        System.out.println("Running A* JPS");
+        JPSSolver jpsSolver = new JPSSolver(new EuclideanHeuristic());
+        List<Node> pathAJPS = runner.run(jpsSolver, g, start, goal);
+
         /*System.out.println("Running A* (adaptive heuristic)...");
         var aStarAdapt = new AStarSolver(new ManhattanHeuristic(), true, clusterSize);
         List<Node> pathAAdapt = runner.run(aStarAdapt, g, start, goal);*/
@@ -60,6 +66,10 @@ public class Main {
         MainVisualizerApp.registerVisualization(
                 "1. A* W",
                 g, start, goal, aStarW.getVisualizationLog(), pathAW, clusterSize
+        );
+        MainVisualizerApp.registerVisualization(
+                "1. A* JPS",
+                g, start, goal, jpsSolver.getVisualizationLog(), pathAJPS, clusterSize
         );
 
         MainVisualizerApp.launchVisualizations();

@@ -58,7 +58,7 @@ public class MainVisualizerApp extends Application {
             VisualizerWindow window = new VisualizerWindow(
                     task.title, task.graph, task.start, task.goal, task.log, task.finalPath, task.clusterSize, x, y
             );
-            x += 1000;
+            x += 600;
 
             // 2. ВИКЛИК МЕТОДУ: Викликаємо нестатичний метод show() на екземплярі
             window.show();

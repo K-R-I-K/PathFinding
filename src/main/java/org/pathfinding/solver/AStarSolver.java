@@ -286,13 +286,6 @@ public class AStarSolver implements ISolver {
         return path;
     }
 
-    private static class NodeRecord {
-        Node node;
-        double f;
-        NodeRecord(Node node, double f) { this.node = node; this.f = f; }
-        // Порівняння за f-score для PriorityQueue
-    }
-
     private List<Node> smoothPath(List<Node> path) {
         if (path == null || path.size() < 3) {
             return path;
