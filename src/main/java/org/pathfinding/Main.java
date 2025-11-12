@@ -1,25 +1,23 @@
 package org.pathfinding;
 
 import org.pathfinding.heuristic.AdaptiveHeuristic;
-import org.pathfinding.heuristic.EuclideanHeuristic;
 import org.pathfinding.heuristic.ManhattanHeuristic;
 import org.pathfinding.infra.AlgorithmRunner;
 import org.pathfinding.infra.MapGenerator;
 import org.pathfinding.model.GameGraph;
 import org.pathfinding.model.Node;
 import org.pathfinding.solver.AStarSolver;
-import org.pathfinding.solver.DStarLiteSolver;
 import org.pathfinding.solver.DijkstraSolver;
-import org.pathfinding.solver.BellmanFordSolver;
-import org.pathfinding.ui.VisualizerApp;
+import org.pathfinding.ui.MainVisualizerApp;
+import org.pathfinding.ui.VisualizerWindow;
 
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        int clusterSize = 5;
+        int clusterSize = 0;
         MapGenerator gen = new MapGenerator();
-        GameGraph g = gen.generateGrid(25, 25, 0.2);
+        GameGraph g = gen.generateGrid(25, 25, 0.15);
 
         Node start = g.getNode("N_0_0");
         Node goal = g.getNode("N_24_24");
@@ -32,13 +30,17 @@ public class Main {
         /*System.out.println("Running Bellman-Ford...");
         List<Node> pathBF = runner.run(new BellmanFordSolver(), g, start, goal);*/
 
-        /*System.out.println("Running A*");
-        var aStar = new AStarSolver(new ManhattanHeuristic(), false, 10);
-        List<Node> pathA = runner.run(aStar, g, start, goal);*/
+        System.out.println("Running A*");
+        var aStar = new AStarSolver(new AdaptiveHeuristic(new ManhattanHeuristic(), 0), false, clusterSize);
+        List<Node> pathA = runner.run(aStar, g, start, goal);
 
-        System.out.println("Running A* (adaptive heuristic)...");
+        System.out.println("Running A* W");
+        var aStarW = new AStarSolver(new AdaptiveHeuristic(new ManhattanHeuristic(), 0.5), false, clusterSize);
+        List<Node> pathAW = runner.run(aStarW, g, start, goal);
+
+        /*System.out.println("Running A* (adaptive heuristic)...");
         var aStarAdapt = new AStarSolver(new ManhattanHeuristic(), true, clusterSize);
-        List<Node> pathAAdapt = runner.run(aStarAdapt, g, start, goal);
+        List<Node> pathAAdapt = runner.run(aStarAdapt, g, start, goal);*/
 
         /*System.out.println("Running D* Lite (simplified)...");
         var dstar = new DStarLiteSolver(new EuclideanHeuristic());
@@ -51,11 +53,20 @@ public class Main {
             System.out.print("\n");
         }*/
 
+        MainVisualizerApp.registerVisualization(
+                "1. Classic A*",
+                g, start, goal, aStar.getVisualizationLog(), pathA, clusterSize
+        );
+        MainVisualizerApp.registerVisualization(
+                "1. A* W",
+                g, start, goal, aStarW.getVisualizationLog(), pathAW, clusterSize
+        );
 
+        MainVisualizerApp.launchVisualizations();
         //VisualizerApp.show(g, pathDij);
         //VisualizerApp.show(g, pathBF);
-        //VisualizerApp.show(g, start, goal, aStar.visualizationLog, pathA);
-        VisualizerApp.show(g, start, goal, aStarAdapt.visualizationLog, pathAAdapt, clusterSize);
+        //VisualizerApp.show(g, start, goal, aStar.visualizationLog, pathA, clusterSize);
+        //VisualizerApp.show(g, start, goal, aStarAdapt.visualizationLog, pathAAdapt, clusterSize);
         //VisualizerApp.show(g, pathDStar);
     }
 }

@@ -13,9 +13,18 @@ public class AStarSolver implements ISolver {
     private final boolean hierarchical;
     private final int clusterSize;
 
-    public static List<VisualState> visualizationLog = new ArrayList<>();
-    // Додаткове поле для логування:
-    private static final String ABSTRACT_GRAPH_ID = "ABSTRACT_GRAPH";
+    // ЗМІНА: Зробіть лог нестатичним (полем екземпляра)
+    public  List<VisualState> visualizationLog = new ArrayList<>();
+
+    // Новий метод для повернення логу (викликається runner'ом)
+    public List<VisualState> getVisualizationLog() {
+        return this.visualizationLog;
+    }
+
+    // Новий метод для очищення (викликається перед запуском)
+    public void clearLog() {
+        this.visualizationLog = new ArrayList<>();
+    }
 
     public AStarSolver(Heuristic heuristic) {
         this(heuristic, false, 16);
@@ -29,6 +38,7 @@ public class AStarSolver implements ISolver {
 
     @Override
     public List<Node> findPath(GameGraph graph, Node start, Node goal) {
+        this.clearLog();
         if (hierarchical) {
             return hierarchicalAStar(graph, start, goal);
         }
@@ -97,7 +107,7 @@ public class AStarSolver implements ISolver {
                     neighbor.parent = current;
                     neighbor.g = tentativeG;
                     double f = tentativeG + heuristic.estimate(neighbor, goal);
-                    System.out.println("N " + heuristic.estimate(neighbor, goal));
+                    //System.out.println("N " + heuristic.estimate(neighbor, goal));
                     currentUpdates.put(neighbor, StepType.OPEN); // Новий/Оновлений вузол у черзі
                     open.add(new NodeRecord(neighbor, f));
                     currentFScores.put(neighbor, f);
@@ -125,6 +135,8 @@ public class AStarSolver implements ISolver {
         AStarSolver absSolver = new AStarSolver(heuristic, false, clusterSize);
         // Виклик для абстрактного графа (isAbstract = TRUE)
         List<Node> absPath = absSolver.classicAStar(abstractGraph, absStart, absGoal, true);
+
+        this.visualizationLog = absSolver.getVisualizationLog();
 
         if (absPath.isEmpty()) {
             //System.err.println("!!! HPA* FAILED: Abstract path not found between " + absStart.getId() + " and " + absGoal.getId());
@@ -172,7 +184,7 @@ public class AStarSolver implements ISolver {
         }
         finalPath.addAll(tail);
 
-        return finalPath;//smoothPath(finalPath);
+        return smoothPath(finalPath);
     }
 
     private GameGraph buildAbstractGraph(GameGraph graph) {
@@ -281,7 +293,7 @@ public class AStarSolver implements ISolver {
         // Порівняння за f-score для PriorityQueue
     }
 
-    /*private List<Node> smoothPath(List<Node> path) {
+    private List<Node> smoothPath(List<Node> path) {
         if (path == null || path.size() < 3) {
             return path;
         }
@@ -337,5 +349,5 @@ public class AStarSolver implements ISolver {
         }
 
         return new ArrayList<>(simplifiedPath);
-    }*/
+    }
 }

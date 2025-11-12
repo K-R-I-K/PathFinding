@@ -15,8 +15,6 @@ public class AdaptiveHeuristic implements Heuristic {
     @Override
     public double estimate(Node a, Node b) {
         double h = base.estimate(a, b);
-        // Simple adaptive rule: if nodes are in dense area, reduce heuristic weight
-        // (In real system you'd compute local density; here densityFactor is configured per-run)
-        return h * (1.0 - 0.5 * densityFactor);
+        return h * (1.0 + densityFactor);
     }
 }

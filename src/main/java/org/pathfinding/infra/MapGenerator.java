@@ -32,6 +32,8 @@ public class MapGenerator {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 if (rnd.nextDouble() < obstacleProbability) {
+                    if(x == 0 && y == 0) continue;
+                    if(x == width - 1 && y == height - 1) continue;
                     grid[x][y].setWalkable(false);
                 }
             }
